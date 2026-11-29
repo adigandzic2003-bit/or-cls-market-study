@@ -137,3 +137,7 @@ class Payments:
     TODO M12: Validate payment IDs and finite values.
     """
     to_aggregators_eur: dict[str, float]
+
+    def __post_init__(self):
+        if not all(math.isfinite(v) for v in self.to_aggregators_eur.values()):
+            raise ValueError("Payments must be finite")
