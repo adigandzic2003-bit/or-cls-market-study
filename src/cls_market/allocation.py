@@ -22,7 +22,8 @@ def reported_objective(limits_kw: dict[str, float], scenario: MarketScenario) ->
 
 
 
-def solve_allocation(scenario: MarketScenario) -> Allocation:
+def solve_allocation(scenario: MarketScenario,
+                     fixed_nominal_ids: frozenset[str] = frozenset()) -> Allocation:
     """Find cost-minimizing contractual power limits."""
 
     aggregators = scenario.aggregators
@@ -31,7 +32,13 @@ def solve_allocation(scenario: MarketScenario) -> Allocation:
     ids = [agg.aggregator_id for agg in aggregators]
 
     # Bounds saves every aggregator's values in a new list -> Searching space for optimization
-    bounds = [(agg.p_min_kw, agg.p_nom_kw) for agg in aggregators]
+    bounds = []
+
+    for agg in aggregators:
+        if agg.aggregator_id in fixed_nominal_ids: #VCG algorithm
+            bounds.append((agg.p_nom_kw, agg.p_nom_kw))
+        else: #PAB, uniform -> optionally others as well
+            bounds.append((agg.p_min_kw, agg.p_nom_kw))
 
     # Starting point of optimization -> It is also possible to start from p_min_kw :)
     x0 = [agg.p_nom_kw for agg in aggregators]
