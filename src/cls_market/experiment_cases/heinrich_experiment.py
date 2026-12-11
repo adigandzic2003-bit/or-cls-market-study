@@ -285,3 +285,200 @@ def make_illustrative_fits() -> HeinrichFits:
         dso=DSOFit(2.0, 0.007, 0.0),
         calibration_source="SYNTHETIC DEMO - NOT HEINRICH CALIBRATION",
     )
+
+def make_fits_from_existing_data(
+    ev1_id: str = "AGG_101",
+    ev2_id: str = "AGG_102",
+    heat_id: str = "AGG_011",
+    dso_id: str = "DSO_001",
+) -> HeinrichFits:
+    """
+    Build Heinrich-inspired cost parameters from our existing CSV database.
+
+    Reuses:
+        data/aggregators/catalog.csv
+        data/aggregators/technical.csv
+        data/aggregators/costs.csv
+        data/dsos/catalog.csv
+        data/dsos/technical.csv
+        data/dsos/costs.csv
+
+    The parameters are synthetic and rescaled to Heinrich's
+    baseline portfolio sizes. They are NOT original paper fits.
+
+    Returns:
+        HeinrichFits containing the adjusted cost parameters.
+    """
+
+    # Import our existing, validated data loaders
+    from ..aggregator_data import load_aggregator_pool
+    from ..dso_data import load_dso_pool
+
+    # Load all available profiles from the CSV database
+    agg_pool = load_aggregator_pool()
+    dso_pool = load_dso_pool()
+
+    # Each Heinrich participant must use a distinct source profile
+    if len({ev1_id, ev2_id, heat_id}) != 3:
+        raise ValueError(
+            "Select three different source aggregator IDs"
+        )
+
+    def adjusted_aggregator_fit(
+        source_id: str,
+        expected_type: str,
+        target_nominal_kw: float,
+    ) -> AggregatorFit:
+        """
+        Adapt a synthetic aggregator profile to a Heinrich portfolio.
+
+        Preserve:
+            - Minimum-cap fraction
+            - Full-flexibility cost
+            - Exponential curve shape relative to flexibility
+
+        Args:
+            source_id: Identifier in our aggregator database.
+            expected_type: Required portfolio category.
+            target_nominal_kw: Heinrich nominal power in kW.
+
+        Returns:
+            AggregatorFit with adjusted parameters.
+        """
+
+        # Find the selected aggregator profile
+        profile = agg_pool[source_id]
+
+        # Verify the source portfolio category
+        if profile["catalog"]["portfolio_type"] != expected_type:
+            raise ValueError(
+                f"{source_id} is not a {expected_type} source profile"
+            )
+
+        technical = profile["technical"]
+        costs = profile["costs"]["heinrich_exponential"]
+
+        # Original synthetic technical parameters
+        original_nominal_kw = float(
+            technical["p_nom_kw"]
+        )
+        original_minimum_kw = float(
+            technical["p_min_kw"]
+        )
+
+        original_flex_kw = (
+            original_nominal_kw - original_minimum_kw
+        )
+
+        # Preserve the minimum power as a fraction of nominal power
+        min_fraction = (
+            original_minimum_kw / original_nominal_kw
+        )
+
+        # Apply this fraction to the Heinrich portfolio
+        target_minimum_kw = (
+            target_nominal_kw * min_fraction
+        )
+        target_flex_kw = (
+            target_nominal_kw - target_minimum_kw
+        )
+
+        # Adjust the exponential curvature for the new power range
+        original_b = float(costs["b"])
+        target_b = (
+            original_b * original_flex_kw / target_flex_kw
+        )
+
+        # Preserve the source profile's total full-flexibility cost
+        full_cost_eur = float(
+            costs["full_cost_eur"]
+        )
+
+        # C(P_min) = full_cost and C(P_nom) = 0
+        denominator = (
+            math.exp(target_b * target_minimum_kw)
+            - math.exp(target_b * target_nominal_kw)
+        )
+
+        if denominator <= 0 or not math.isfinite(denominator):
+            raise ValueError(
+                f"Invalid resized cost curve for {source_id}"
+            )
+
+        # Calculate the adjusted exponential scaling coefficient
+        target_a = full_cost_eur / denominator
+
+        return AggregatorFit(
+            a_eur=target_a,
+            b_per_kw=target_b,
+            min_cap_fraction=min_fraction,
+        )
+
+    # Heinrich baseline: 101 EVs, 68 EVs, 150 heaters
+    ev1_nominal_kw = BASE_EV1 * EV_KW_PER_ASSET
+    ev2_nominal_kw = BASE_EV2 * EV_KW_PER_ASSET
+    heat_nominal_kw = HEATER_COUNT * HEATER_KW_PER_ASSET
+
+    total_nominal_kw = (
+        ev1_nominal_kw
+        + ev2_nominal_kw
+        + heat_nominal_kw
+    )
+
+    # Create EV1 cost parameters from our synthetic EV database
+    ev1_fit = adjusted_aggregator_fit(
+        source_id=ev1_id,
+        expected_type="ev_charging_fleets",
+        target_nominal_kw=ev1_nominal_kw,
+    )
+
+    # Create EV2 cost parameters
+    ev2_fit = adjusted_aggregator_fit(
+        source_id=ev2_id,
+        expected_type="ev_charging_fleets",
+        target_nominal_kw=ev2_nominal_kw,
+    )
+
+    # Use a residential bundle as a synthetic heater proxy
+    heat_fit = adjusted_aggregator_fit(
+        source_id=heat_id,
+        expected_type="residential_bundle",
+        target_nominal_kw=heat_nominal_kw,
+    )
+
+    # Load the selected DSO from our existing database
+    dso_profile = dso_pool[dso_id]
+
+    dso_technical = dso_profile["technical"]
+    dso_costs = dso_profile["costs"]["heinrich_exponential"]
+
+    original_reference_kw = float(
+        dso_technical["reference_total_caps_kw"]
+    )
+
+    # Rescale the DSO cost curve along the power axis.
+    # This preserves its cost at the reference load.
+    # It does NOT model transformer kVA as an equivalent kW limit.
+    dso_fit = DSOFit(
+        alpha_eur=float(dso_costs["alpha"]),
+        beta_per_kw=(
+            float(dso_costs["beta"])
+            * original_reference_kw
+            / total_nominal_kw
+        ),
+        gamma_eur=float(dso_costs["gamma"]),
+    )
+
+    # Return the parameter object expected by make_heinrich_baseline()
+    return HeinrichFits(
+        ev1=ev1_fit,
+        ev2=ev2_fit,
+        heaters=heat_fit,
+        dso=dso_fit,
+        calibration_source=(
+            "SYNTHETIC CSV PROFILES, RESCALED TO HEINRICH PORTFOLIOS; "
+            f"EV1={ev1_id}, EV2={ev2_id}, "
+            f"HEAT={heat_id}, DSO={dso_id}; "
+            "NOT AN ORIGINAL PAPER CALIBRATION"
+        ),
+    )
