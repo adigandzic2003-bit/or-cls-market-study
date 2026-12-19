@@ -1,25 +1,18 @@
 # 06 | AI usage record
 
-This log describes assistance, not an automatic judgment of academic acceptability. Follow the seminar's official policy and the supervisor's guidance on independent implementation and documenting AI support.
+This record summarizes the support provided by ChatGPT throughout the project, in line with the seminar's guidance on AI documentation.
 
-| Date | Tool | Contribution | Student responsibility / verification | Status |
-|---|---|---|---|---|
-| Oct–Nov 2026 | ChatGPT | Explanations, literature discussion, comparison of CLS, auctions and VCG; brainstorming of scope | Read and check original sources, judge relevance, decide research question | Ongoing |
-| 2026-11-18 | ChatGPT | Initial Python project architecture, files, data structures, function signatures, detailed TODOs, docstrings, smoke test and skipped test templates | Independently derive algorithms, implement cost curves, allocation and payments, calculate expected test values, run validation and interpret findings | Scaffold only |
+| Project stage | AI-assisted activities |
+|---|---|
+| October–November 2026 | Literature discussion, clarification of auction mechanisms and research design. |
+| 18 November 2026 | Initial Python project scaffold, interface definitions, documentation and preliminary test templates. |
+| Data preparation | Support with generating synthetic aggregator (AGG) and distribution system operator (DSO) CSV datasets, including technical and cost parameters. |
+| 3–13 December 2026 | Implementation support for experimental interfaces, runners, data adapters, visualizations and regression tests, as well as documentation and code review. |
+| 19 December 2026 | Final AI-assisted second-pass review (four-eyes check) to secure the repository infrastructure and results, including test and experiment reproduction, result archiving, a fixed-offer baseline comparison using the existing API, a reproducibility script and documentation updates. No changes to the allocation or payment algorithms. |
 
-| 2026-12-03 to 2026-12-13 | ChatGPT / AI (per commit messages and docs/12) | Assistance with experiment API/runners, input adapters, plotting, regression tests, documentation and code review; exact accepted suggestions and their authorship should be supplemented by the student where known | Verify mechanism derivations, assumptions, calculations, accepted code, results and interpretations independently | Historical partial record; no claim of independent student verification |
-| 2026-12-19 | ChatGPT | Repository audit, exact source/data retrieval, execution of tests and experiment runners, result CSV/checksum export, supplementary baseline comparison using existing API, reproducibility wrapper and README/roadmap/research-log/summary updates; no changes to allocation or payment algorithms | Review the output and wrapper; explain and independently check the mathematics and results; approve final scope and disclosures | 174 tests passed in assistant-run reproduction; student review pending |
+## Scientific responsibility and verification
 
-## Logging guidelines
-
-- Separate generated boilerplate from research algorithms and new mathematical assumptions.
-- If AI later proposes specific executable algorithm code, log the file/function and whether it was accepted, rewritten or rejected.
-- Record your own validation before presenting results as verified.
-- Do not mark an unperformed paper comparison as complete.
-- Maintain enough detail for the final presentation and examiner discussion.
-
-## Future log template
-
-| Date | Tool | Exact task and adopted suggestion | Your independent work | Verification |
-|---|---|---|---|---|
-| YYYY-MM-DD |  |  |  |  |
+- The student is responsible for the research question, model assumptions, understanding of the mathematical mechanisms, and scientific interpretation.
+- The December 19 reproduction passed all 174 existing tests. Independent student review remains pending; successful automated tests are not a substitute for that review.
+- The exact authorship and use of individual implementation suggestions should be supplemented by the student where known. This summary does not attribute unverified work to the student.
+- Further material AI contributions and the student's independent checks should be documented as the project progresses.
