@@ -121,15 +121,15 @@ market structures.
 
 ## 7. Numerical results
 
-The experiment completed successfully.
+The experiment completed successfully and was reproduced on 2026-12-19 (see [validation record](../results/VALIDATION.md)). The minimum requirement is imposed in all scenarios, but need not be active at the optimum in every scenario.
 
 Results:
 
 - 144 simulated market scenarios
 - 36 controlled concentration comparisons
-- 24 positive concentration effects
-- 12 approximately flat concentration effects
-- 0 negative concentration effects
+- 24 positive dominant-minus-balanced concentration effects (> EUR 0.05)
+- 12 approximately flat concentration effects (absolute difference <= EUR 0.05)
+- 0 negative concentration effects (< -EUR 0.05)
 - 36 scenarios with external reserve in the allocation
 
 The existing full test suite passed:

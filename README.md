@@ -1,54 +1,64 @@
 # CLS Market Study | Operations Research Seminar
 
-**Status:** Educational research scaffold (work in progress). **No auction algorithms have been implemented or scientifically validated yet.**
+**Status (2026-12-19):** Existing computational research code frozen for the proposed focused VCG paper, following a fresh reproduction of the experiments and 174 passing tests. Supervisor feedback and student review are still pending. This is a simplified, synthetic reconstruction of Heinrich et al., not an empirical replication of Bornholm.
 
-This repository develops a student-owned Python implementation of the Capacity Limitation Services (CLS) market studied by Heinrich et al. The immediate priority is to reproduce the allocation and payment mechanisms and validate them against hand-solvable examples. Scarcity and supplier concentration are possible later stress tests, not a second energy-market model.
+## Research question and scope
 
-## Scientific scope
+How do market concentration, technical scarcity and the price of external reserve affect uni-sided VCG payments, true system costs and the DSO's financial benefit?
 
-- DSO procurement of contractual power-consumption limits from aggregators.
-- Common cost-minimizing allocation using reported bid curves and DSO costs.
-- Three payment mechanisms: pay-as-bid, CLS uniform pricing, and uni-sided VCG.
-- Separation of *true economic costs*, *reported bids*, *monetary payments*, and *profits*.
-- Carefully designed and documented edge cases after baseline validation.
+- One local network segment, one DSO and multiple aggregators.
+- Common reported-cost-minimizing allocation; Pay-as-Bid, CLS Uniform Pricing and uni-sided VCG payment rules.
+- True costs, reported offers, transfers and profits are separate quantities.
+- The Heinrich-inspired baseline uses synthetic CSV profiles scaled to the reference portfolios.
+- Controlled scarcity experiments hold aggregate flexibility and normalized cost functions fixed across market structures. The B3 extension explicitly imposes a minimum flexibility requirement and a priced physical reserve.
+- Strategic bidding was in the original proposal but is not simulated in the current study. A fixed-offer comparison does not establish strategic incentives or equilibrium. The focused scope is proposed, not yet approved by the supervisor.
 
-**Important:** A contracted power limit is not automatically the same as an observed reduction relative to a consumption baseline. For an aggregator that cannot participate in CLS, its nominal consumption still remains in the DSO cost calculation.
+## Reproduce
 
-## What's implemented?
-
-The repository contains Python type contracts, function signatures, TODO-rich docstrings, research notes, a small executable smoke test and **skipped** tests for the unfinished algorithms. The solver, cost functions, payments, calibrated inputs, experiments and results are deliberately **not** supplied.
-
-## Getting started
-
-Requirements: Python 3.11 or later.
+Python 3.11+ is supported by the project configuration. From the repository root:
 
 ```bash
 git clone https://github.com/adigandzic2003-bit/or-cls-market-study.git
 cd or-cls-market-study
-python3 -m venv .venv
+python -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[dev]'
-python -m pytest -v
-python scripts/run_toy_example.py
+python -m pip install -e '.[dev,analysis]'
+python scripts/reproduce_results.py
 ```
 
-Initially, the structural smoke test should pass, while research tests remain skipped. **Passing skipped tests is not evidence that the auctions work.** Remove each `@pytest.mark.skip` only once the code and independent hand-calculation are ready.
+This runs the existing test suite, the six experiment series, the two plot scripts, and a supplementary three-mechanism baseline comparison using the existing API. It fails on an unsuccessful subprocess. CSVs are committed in `results/`; plots are in `results/figures/`. Exact environment, counts and checksums: [reproduction record](results/VALIDATION.md). Minor floating-point variation across dependency versions is expected.
 
-## Where to start
+## Experiment inventory
 
-1. Read [the scope](docs/01_SCOPE.md) and [model specification](docs/02_MODEL_SPEC.md).
-2. Work through [the detailed implementation checklist](docs/03_IMPLEMENTATION_TODOS.md).
-3. Write independent calculations in [the test notebook](docs/04_HAND_CALCULATIONS.md).
-4. Implement cost curves and allocation, followed by each payment rule.
-5. Record decisions in [the research log](docs/05_RESEARCH_LOG.md) and AI support in [the AI-use log](docs/06_AI_USAGE.md).
-6. Only after validation: run scarcity and concentration experiments.
+| Study | Scenario evaluations | Results |
+|---|---:|---|
+| Heinrich-inspired synthetic baseline | 1 | [CSV](results/heinrich_baseline.csv) |
+| Outage compensation | 21 | [CSV](results/heinrich_lost_load.csv) |
+| EV fleet market shares | 36 | [CSV](results/heinrich_ev_share.csv) |
+| Controlled soft-cost scarcity | 12 | [CSV](results/scarcity_experiment.csv) |
+| Soft-cost robustness | 108 | [CSV](results/scarcity_robustness.csv), [summary](results/scarcity_robustness_summary.csv) |
+| B3 minimum requirement and priced reserve | 144 | [CSV](results/binding_pivotal.csv), [summary](results/binding_pivotal_summary.csv) |
 
-## Main scientific reference
+These are 322 scenario evaluations (including baseline points repeated in sweeps), of which 264 are extension evaluations. The [supplementary baseline comparison](results/heinrich_mechanism_comparison.csv) contains three payment-rule rows for the same allocation, not three additional independent market scenarios.
 
-Heinrich, C. et al. *A Local Flexibility Market Mechanism with Capacity Limitation Services.* Energy Policy, 156, 112335. DOI: https://doi.org/10.1016/j.enpol.2021.112335.
+## Main findings
 
-Please verify the exact equations and any claims against the original publication before implementing or citing them. A public copy is linked from: https://orbit.dtu.dk/en/publications/a-local-flexibility-market-mechanism-with-capacity-limitation-ser/
+- In the synthetic baseline, 148.36 kW of contractual flexibility is procured from 873.92 kW nominal power; VCG payments are about EUR 1,078.15 and DSO net benefit EUR 27.97 on the December 19 run.
+- In the soft-cost robustness study, total VCG payments rise in 27/27 controlled dominant-versus-balanced comparisons (+3.19% to +25.02%); true resource costs and procurement are invariant within numerical tolerances.
+- In B3, 24/36 matched comparisons are positive, 12 approximately flat and none negative (EUR 0.05 classification tolerance). Greater concentration may increase transfers without raising resource costs. The effect depends on scarcity and the reserve price and can vanish when all provider capacity is used.
+- These results apply to the specified synthetic model. They neither establish empirical network impacts nor prove a universal concentration effect.
 
-## License and contribution policy
+## Research documentation
 
-MIT License (see [LICENSE](LICENSE)). The repository is public for transparency and reproducibility. The owner retains write and merge control. Suggestions and forks do not imply permission to push to the default branch. The research model and implementation are incomplete.
+- [Research summary and paper handover](docs/14_RESEARCH_SUMMARY.md)
+- [Scope](docs/01_SCOPE.md), [model specification](docs/02_MODEL_SPEC.md), [roadmap/status](docs/03_IMPLEMENTATION_TODOS.md)
+- [Hand-calculation worksheet](docs/04_HAND_CALCULATIONS.md), [research log](docs/05_RESEARCH_LOG.md), [AI use](docs/06_AI_USAGE.md), [traceability](docs/07_REQUIREMENTS_TRACEABILITY.md)
+- [Heinrich reconstruction](docs/12_HEINRICH_RECONSTRUCTION.md), [B3 research](docs/13_BINDING_PIVOTAL_RESEARCH.md)
+
+Historical unused scaffold helpers (`make_toy_scenario`, `make_scarcity_scenarios`, `run_toy_example.py`) are not part of the verified experiment pipeline. The actual implemented study uses `experiment_cases/` and the runners above. Do not equate 174 passing tests with complete verification of every theoretical property or student ownership.
+
+## Reference and contribution policy
+
+Heinrich et al. (2021), *A Local Flexibility Market Mechanism with Capacity Limitation Services*, Energy Policy 156, 112335. https://doi.org/10.1016/j.enpol.2021.112335
+
+MIT License ([LICENSE](LICENSE)). The public repository is for transparency and reproducibility. The owner retains write and merge control. Research and AI assistance are documented; the student must independently understand and defend the mathematical mechanisms and interpretations.

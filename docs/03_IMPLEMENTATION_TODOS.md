@@ -1,3 +1,24 @@
+# Current implementation status — 2026-12-19
+
+This status supersedes the original unmarked checklist below for the implemented research pipeline. The original worksheet remains for historical traceability and independent student review; unchecked boxes below do not mean the corresponding code is absent.
+
+| Milestone | Current assessment |
+|---|---|
+| M0 — setup and mathematical literacy | Environment and import tests pass; independent source reading and oral derivation remain student responsibilities. |
+| M1 — data and cost curves | Synthetic input CSVs, curve implementations and active tests present. No empirical Bornholm calibration. |
+| M2 — allocation optimizer | Implemented and exercised by unit tests and all experiment runners. |
+| M3 — payments | PAB, CLS UP and uni-sided VCG implemented and tested; three-rule fixed-offer baseline comparison exported. |
+| M4 — metrics | True costs, reported costs, transfers, DSO expense and profits calculated and tested. |
+| M5 — validation | Current suite: 174 passed; analytical and accounting checks pass. No claim of exact empirical replication or full theoretical verification. |
+| M6 — research extension | 12 soft scarcity + 108 robustness + 144 B3 scenario evaluations reproduced. Strategic bidding remains unimplemented/deferred, pending supervisor scope feedback. |
+| M7 — ownership and documentation | README, results, reproducibility record, research summary and logs updated; student independent verification, literature positioning, supervisor feedback, manuscript and presentation remain. |
+
+**Computational freeze:** No further research algorithms are required for the proposed focused VCG question unless student/supervisor review reveals a problem. The original broader strategic-bidding question is not fully answered. Unused scaffold helpers in scenarios.py and run_toy_example.py are not production experiment entry points. See [research summary](14_RESEARCH_SUMMARY.md) and [validation record](../results/VALIDATION.md).
+
+---
+
+## Historical implementation checklist (18 November 2026)
+
 # 03 | Detailed implementation plan (student-owned algorithms)
 
 **Rule:** Do not jump to simulations. For each task, first understand the original equation, predict at least one numeric result without Python, implement it yourself and then enable its test. Use small commits and record important decisions.

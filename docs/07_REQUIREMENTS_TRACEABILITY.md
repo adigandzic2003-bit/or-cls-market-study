@@ -1,23 +1,19 @@
-# 07 | Requirements and acceptance evidence
+# 07 | Requirements and acceptance evidence (2026-12-19)
 
-This page maps the current research roadmap to source files and validation activities. It is NOT a substitute for official grading criteria; update after checking seminar instructions.
+This maps the original project roadmap to evidence, not to official grading criteria. See [results validation](../results/VALIDATION.md) and [paper handover](14_RESEARCH_SUMMARY.md).
 
-| Intended seminar requirement | Repo area | Evidence before completion |
+| Intended requirement | Evidence | Assessment |
 |---|---|---|
-| Reconstruct Heinrich CLS allocation | src/cls_market/allocation.py | Mathematical explanation and manually checked solver examples |
-| Implement PAB, UP and uni-sided VCG independently | src/cls_market/mechanisms/ | Original-equation derivations and activated numeric tests |
-| Model real costs versus bids and monetary transfers | models.py; metrics.py | Accounting checks with known numbers |
-| Investigate counterfactual market absence | allocation.py; uni_sided_vcg.py | Test that absent CLS provider's physical load remains in network |
-| Validate small cases | tests/; docs/04_HAND_CALCULATIONS.md | Independent hand calculations before assertions |
-| Research extension and robustness | scenarios.py; experiments.py | Controlled scenario inputs and comparable costs |
-| Reproducibility and scientific transparency | README; docs/05_RESEARCH_LOG.md | Explicit parameters, seed, data provenance and uncertainty |
-| Document AI support | docs/06_AI_USAGE.md | Actual contributions and independent checking recorded |
-| Paper and presentation | outside this package | Later written outputs and defense |
+| Heinrich CLS reconstruction | allocation.py, mechanisms/, experiment_cases/heinrich_experiment.py, docs/12, test_allocation.py, test_payments.py, test_heinrich_integration.py | Simplified synthetic reconstruction; no original Bornholm calibration |
+| Three mechanisms | run_comparison API, tests/test_payments.py, results/heinrich_mechanism_comparison.csv | Implemented; fixed-offer baseline comparison, not strategic equilibrium |
+| True costs vs bids/transfers | metrics.py, tests/test_metrics.py | Active accounting checks pass |
+| Physical load retained in counterfactual | allocation.py, uni_sided_vcg.py, tests/test_allocation.py and test_binding_requirement.py | Tested |
+| Scarcity and concentration | experiment_cases/stress.py, unresolved_questions.py, tests/test_scarcity_metrics.py and test_scarcity_validation.py; results/scarcity_experiment.csv | 12 controlled runs |
+| Robustness | scripts/run_scarcity_robustness.py, results/scarcity_robustness*.csv | 108 runs; analytical checks pass; applies to soft-cost model |
+| Minimum requirement and reserve | experiment_cases/binding_requirement.py, tests/test_binding_requirement.py, docs/13, results/binding_pivotal*.csv | 144 runs, 36 controlled comparisons; tested |
+| Reproducibility | scripts/reproduce_results.py, README, results/VALIDATION.md | Fresh full run passed; CSVs and checksums tracked |
+| Strategic bidding | Original broad proposal | Not simulated; scope decision pending |
+| Scientific ownership | docs/04, docs/05, docs/06 | Student independent verification/disclosure still required |
+| Literature and paper | docs/14 | Manuscript, novelty/literature check and presentation pending |
 
-## Suggested checkpoints (not official deadlines)
-
-- Late November: mathematical model and validated toy implementations.
-- December: controlled stress tests and first figures.
-- January: robustness, interpretation, seminar paper and presentation.
-
-**Scope note:** The original roadmap included strategic markups as a potential extension. The current priority is the verified Heinrich baseline and its limits; strategic behavior is optional.
+The computational work supports a focused VCG paper on scarcity and pivotal providers, subject to supervisor feedback. Do not treat the original broader research scope as fully completed.

@@ -1,6 +1,6 @@
 # 01 | Research scope
 
-## Seminar core
+## Seminar core (updated 2026-12-19)
 
 - One local network constraint, one DSO and several aggregators.
 - Contractual power-limit decisions, not assumed physical energy savings.
@@ -15,13 +15,13 @@
 - Reinforcement learning or a reproduction of Holmberg and Wolak's game.
 - A new auction mechanism, or journal-level novelty claims.
 - Treating a hard flexibility requirement as if it were Heinrich's DSO cost curve.
-- Strategic bidding until the baseline models pass numerical verification.
+- Strategic bidding is not simulated in the current frozen study; retain it as an optional extension if required after supervisor feedback.
 
 ## Working research question
 
 How do scarcity and aggregator concentration affect payments, true system costs and the DSO's economic benefit in the uni-sided VCG CLS market described by Heinrich et al.?
 
-This is a **working** question. Do not present an unimplemented scenario as an established research result.
+This is a **working** question proposed for the paper, pending supervisor feedback. The B3 extension adds an explicit minimum flexibility requirement and a physical reserve at an exogenous price. The previous broader strategic-bidding research question is not fully answered. The numerical results are synthetic and model-specific.
 
 ## Key quantities
 

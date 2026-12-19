@@ -109,12 +109,25 @@ Synthetic baseline results:
 |---|---:|
 | Total nominal power | 873.92 kW |
 | Procured flexibility | 148.36 kW |
-| VCG payments | 1078.16 EUR |
+| VCG payments | 1078.15 EUR |
 | DSO no-CLS operating costs | 4987.71 EUR |
 | DSO net benefit | 27.97 EUR |
 
-These are results of our synthetic simulation,
-not values reproduced from Heinrich's original tables.
+These are results of our synthetic simulation (fresh run 2026-12-19),
+not values reproduced from Heinrich's original tables. The prior documented VCG
+payment was EUR 1,078.16; reruns vary slightly with numerical solver/library versions.
+
+For a supplementary comparison using the same fixed truthful offers and common
+allocation (148.36 kW flexibility; EUR 4,723.04 true system cost), see
+[mechanism comparison CSV](../results/heinrich_mechanism_comparison.csv):
+
+| Rule | Payments (EUR) | DSO net benefit (EUR) |
+|---|---:|---:|
+| Pay-as-Bid | 841.46 | 264.67 |
+| Uniform Pricing | 1042.60 | 63.52 |
+| Uni-sided VCG | 1078.15 | 27.97 |
+
+This comparison does not establish relative performance under strategic bidding.
 
 ## 7. Sensitivity experiment A: Cost of lost load
 
